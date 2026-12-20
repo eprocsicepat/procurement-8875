@@ -2084,8 +2084,8 @@ function base64(bytes){
 const plain=bytes=>new Response(bytes).body.pipeThrough(new DecompressionStream("gzip"));
 function db(url){
  const u=new URL(url);
- if(!/^postgres(ql)?:$/.test(u.protocol)||!/^ep-[a-z0-9-]+\.ap-southeast-1\.aws\.neon\.tech$/.test(u.hostname)||!u.password)throw Error("Configuration Neon");
- const endpoint="https://api.ap-southeast-1.aws.neon.tech/sql";
+ if(!/^postgres(ql)?:$/.test(u.protocol)||!/^ep-[a-z0-9-]+\.(?:c-\d+\.)?ap-southeast-1\.aws\.neon\.tech$/.test(u.hostname)||!u.password)throw Error("Configuration Neon");
+ const endpoint="https://"+u.hostname.replace(/^[^.]+\./,"api.")+"/sql";
  return async (query,params=[])=>{
   const result=await fetch(endpoint,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json","Neon-Connection-String":url,"Neon-Array-Mode":"true","Neon-Raw-Text-Output":"true"},body:JSON.stringify({query,params})});
   if(!result.ok){await result.body?.cancel();throw Error("Postgres "+result.status)}
@@ -2126,7 +2126,6 @@ async function initialize(request,sql){
  if(!Array.isArray(body.list)||body.list.length!==42||await sha(encode.encode(JSON.stringify(body.list)))!==bundleDigest)return problem(400,'Paket tidak sesuai 8875.');
  const bootstrap=Object.fromEntries(body.list);
  if(body.step==="open"){
-  await sql("CREATE TABLE IF NOT EXISTS mr8875_objects(key text PRIMARY KEY,tag text NOT NULL,payload text NOT NULL,changed timestamptz NOT NULL DEFAULT now())");
   const rows=await sql("SELECT key,tag FROM mr8875_objects");
   return Response.json({sealed:rows.some(x=>x[0]==='seal'),rows},{headers:safeHeaders});
  }
