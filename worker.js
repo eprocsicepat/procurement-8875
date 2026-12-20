@@ -2176,6 +2176,7 @@ export default {async fetch(request,env,ctx){
  try{
   const r=await route(request,env,ctx),h=new Headers(r.headers);
   for(const [k,v] of Object.entries(safeHeaders))h.set(k,v);
+  if(new URL(request.url).pathname==="/akses")h.set("Referrer-Policy","same-origin");
   if(h.get('content-type')?.startsWith('text/html'))h.set('Content-Security-Policy',"default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   return new Response(request.method==='HEAD'?null:r.body,{status:r.status,headers:h});
  }catch(err){return problem(503,"Layanan Procurement belum tersedia. Coba lagi atau periksa koneksi database.")}
