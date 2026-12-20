@@ -2087,7 +2087,7 @@ function db(url){
  if(!/^postgres(ql)?:$/.test(u.protocol)||!/^ep-[a-z0-9-]+\.(?:c-\d+\.)?ap-southeast-1\.aws\.neon\.tech$/.test(u.hostname)||!u.password)throw Error("Configuration Neon");
  const endpoint="https://"+u.hostname.replace(/^[^.]+\./,"api.")+"/sql";
  return async (query,params=[])=>{
-  const result=await fetch(endpoint,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json","Neon-Connection-String":url,"Neon-Array-Mode":"true","Neon-Raw-Text-Output":"true"},body:JSON.stringify({query,params})});
+  const result=await fetch(endpoint,{method:"POST",redirect:"manual",headers:{"Content-Type":"application/json","Neon-Connection-String":url,"Neon-Array-Mode":"true","Neon-Raw-Text-Output":"true"},body:JSON.stringify({query,params})});
   if(!result.ok){await result.body?.cancel();throw Error("Postgres "+result.status)}
   return (await result.json()).rows;
  };
