@@ -1,5 +1,5 @@
 {
-  "name": "procurement-8875",
+  "name": "dash",
   "main": "worker.js",
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
